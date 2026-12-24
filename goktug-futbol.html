@@ -3,656 +3,262 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Göktuğ Ali - Süper Futbol</title>
+<title>Göktuğ Ali'nin Süper Futbolu</title>
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; margin: 0; padding: 0; }
   body {
-    background: #0d1f12;
+    background: #041d15;
     color: #fff;
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
-    height: 100vh;
-    width: 100vw;
+    justify-content: flex-start;
+    padding: 8px 6px 24px;
+    overflow-x: hidden;
   }
-  .top-bar {
+  .app-shell {
     width: 100%;
-    max-width: 960px;
-    padding: 8px 12px;
+    max-width: 480px;
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
+    gap: 8px;
+  }
+  /* ÜST PANEL */
+  .header-card {
+    background: linear-gradient(180deg, #101726 0%, #0b111d 100%);
+    border: 1px solid #243047;
+    border-radius: 16px;
+    padding: 10px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+  }
+  .brand-row {
+    display: flex;
     align-items: center;
     gap: 8px;
-    flex-wrap: wrap;
-    background: rgba(0,0,0,0.45);
-    border-bottom: 1px solid rgba(255,255,255,0.12);
-    z-index: 10;
+    font-weight: 900;
+    font-size: 16px;
+    letter-spacing: 0.4px;
+    margin-bottom: 8px;
   }
-  .score-box {
-    font-size: 18px;
-    font-weight: 800;
-    color: #ffd700;
+  .mode-row {
     display: flex;
     align-items: center;
-    gap: 12px;
-  }
-  .btn-group {
-    display: flex;
     gap: 6px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
-  button {
-    background: #1f2937;
+  .mode-row::-webkit-scrollbar { display: none; }
+  .pill {
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 800;
     color: #fff;
-    border: 1px solid rgba(255,255,255,0.2);
-    padding: 6px 10px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 700;
+    white-space: nowrap;
     cursor: pointer;
-    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #1f2937;
+    transition: transform 0.12s, box-shadow 0.12s;
   }
-  button:hover { background: #374151; }
-  button.active {
-    background: #e11d48;
-    border-color: #fbbf24;
-    box-shadow: 0 0 8px rgba(251,191,36,0.5);
+  .pill:active { transform: scale(0.95); }
+  .mode-free { background: linear-gradient(180deg, #1f7a4c, #145334); }
+  .mode-match { background: linear-gradient(180deg, #3b4a9a, #242f6e); }
+  .mode-fk { background: linear-gradient(180deg, #d95d1e, #9e3d0f); }
+  .pill.active {
+    box-shadow: 0 0 0 2px #ffd700, 0 0 12px rgba(255,215,0,0.45);
+    border-color: #ffd700;
   }
-  .player-btn.active { background: #d97706; border-color: #fef08a; }
-  #gameWrap {
-    position: relative;
-    flex: 1;
-    width: 100%;
-    max-width: 960px;
-    display: flex;
+  .score-pill {
+    margin-left: auto;
+    background: #172030;
+    border: 1px solid #3c4b68;
+    color: #ffd700;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+  .sound-btn {
+    background: #1e293b;
+    border: 1px solid #475569;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  /* OYUNCU & MASKE SATIRI */
+  .roster-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px 2px;
+  }
+  .roster-row::-webkit-scrollbar { display: none; }
+  .p-pill {
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    color: #fff;
+  }
+  .p-osimhen { background: linear-gradient(180deg, #c2182b, #8b0f1d); }
+  .p-icardi  { background: linear-gradient(180deg, #e67e22, #b9530c); }
+  .p-sane    { background: linear-gradient(180deg, #2b6cb0, #1a4373); }
+  .p-haaland { background: linear-gradient(180deg, #3b82f6, #1d4ed8); }
+  .p-pill.active {
+    border-color: #ffd700;
+    box-shadow: 0 0 8px rgba(255,215,0,0.55);
+  }
+  .mask-btn {
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+    border: 1.5px solid rgba(255,255,255,0.28);
+    background: #111827;
+    color: #fff;
+  }
+  .mask-btn.active { border-color: #ffd700; }
+
+  /* SAHA KARTI */
+  .field-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 420 / 480;
+    border: 3px solid #f1f5f9;
+    border-radius: 18px;
     overflow: hidden;
+    background: #1a662f;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.55);
   }
   canvas {
     width: 100%;
     height: 100%;
     display: block;
-    background: #1a5d29;
     touch-action: none;
-  }
-  .bottom-bar {
-    width: 100%;
-    max-width: 960px;
-    padding: 8px 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    background: rgba(0,0,0,0.5);
-    border-top: 1px solid rgba(255,255,255,0.12);
-    z-index: 10;
   }
   #banner {
     position: absolute;
-    top: 18%;
+    top: 34%;
     left: 50%;
     transform: translate(-50%, -50%) scale(0);
-    font-size: 46px;
+    font-size: 38px;
     font-weight: 900;
     color: #ffd700;
-    text-shadow: 0 4px 16px rgba(0,0,0,0.85), 0 0 20px #e11d48;
+    text-shadow: 0 4px 14px rgba(0,0,0,0.9), 0 0 18px #e11d48;
     pointer-events: none;
-    transition: transform 0.25s cubic-bezier(.17,.67,.35,1.4);
+    transition: transform 0.22s cubic-bezier(.17,.67,.35,1.4);
     z-index: 20;
     text-align: center;
+    white-space: nowrap;
   }
   #banner.show { transform: translate(-50%, -50%) scale(1); }
-  #controlsOverlay {
+
+  /* JOYSTICK & ŞUT */
+  #joystick {
     position: absolute;
-    bottom: 14px;
-    left: 14px;
-    right: 14px;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    pointer-events: none;
+    left: 16px;
+    bottom: 16px;
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.14);
+    border: 2px solid rgba(255,255,255,0.45);
+    touch-action: none;
     z-index: 15;
   }
-  #joystick {
-    width: 100px;
-    height: 100px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.15);
-    border: 2px solid rgba(255,255,255,0.4);
-    position: relative;
-    pointer-events: auto;
-    touch-action: none;
-  }
   #joyKnob {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background: rgba(255,215,0,0.85);
     position: absolute;
-    left: 29px;
-    top: 29px;
+    left: 26px;
+    top: 26px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff3a1, #f5b700);
+    border: 2px solid #fff;
     box-shadow: 0 2px 8px rgba(0,0,0,0.4);
   }
   #shootBtn {
-    width: 86px;
-    height: 86px;
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    width: 82px;
+    height: 82px;
     border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, #ef4444, #991b1b);
+    background: radial-gradient(circle at 35% 28%, #ff5e5e, #c81e1e);
     border: 3px solid #ffd700;
     color: #fff;
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 900;
-    pointer-events: auto;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    box-shadow: 0 5px 16px rgba(0,0,0,0.55);
+    cursor: pointer;
+    z-index: 15;
+  }
+  #shootBtn:active { transform: scale(0.93); }
+
+  /* ALT SEVİNÇ BUTONLARI */
+  .cel-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px 2px 8px;
+  }
+  .cel-row::-webkit-scrollbar { display: none; }
+  .cel-pill {
+    flex: 1;
+    min-width: fit-content;
+    border-radius: 999px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 900;
+    border: 2px solid rgba(255,255,255,0.22);
+    color: #111827;
+    cursor: pointer;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .cel-icardi { background: linear-gradient(180deg, #ffdd57, #d97706); color: #1f1300; }
+  .cel-mask   { background: linear-gradient(180deg, #ffe066, #c28b00); color: #1f1300; }
+  .cel-zen    { background: linear-gradient(180deg, #7dd3fc, #0284c7); color: #052036; }
+  .cel-pill.active {
+    border-color: #fff;
+    box-shadow: 0 0 0 2px #e11d48, 0 0 12px rgba(255,215,0,0.55);
   }
 </style>
 </head>
 <body>
-
-<div class="top-bar">
-  <div class="score-box">
-    <span>⚽ GOL: <span id="scoreVal">0</span></span>
-    <span id="timerWrap" style="display:none; color:#fff;">⏱ <span id="timerVal">60</span>s</span>
-  </div>
-  <div class="btn-group">
-    <button class="mode-btn active" data-mode="free">Serbest Şut</button>
-    <button class="mode-btn" data-mode="match">Müsabaka</button>
-    <button class="mode-btn" data-mode="freekick">Frikik</button>
-    <button id="resetBtn">Sıfırla</button>
-  </div>
-</div>
-
-<div id="gameWrap">
-  <canvas id="game"></canvas>
-  <div id="banner">GOOOOL!</div>
-  <div id="controlsOverlay">
-    <div id="joystick"><div id="joyKnob"></div></div>
-    <button id="shootBtn">ŞUT!</button>
-  </div>
-</div>
-
-<div class="bottom-bar">
-  <div class="btn-group">
-    <button class="player-btn active" data-player="osimhen">Osimhen (9)</button>
-    <button class="player-btn" data-player="icardi">Icardi (99)</button>
-    <button class="player-btn" data-player="sane">Sané (10)</button>
-    <button class="player-btn" data-player="haaland">Haaland (9)</button>
-  </div>
-  <div class="btn-group">
-    <button class="cel-btn active" data-cel="auto">Oto Sevinç</button>
-    <button class="cel-btn" data-cel="backflip">Ters Takla</button>
-    <button class="cel-btn" data-cel="siuuu">Siuuu</button>
-    <button class="cel-btn" data-cel="ear">Icardi</button>
-    <button class="cel-btn" data-cel="zen">Zen</button>
-  </div>
-</div>
-
-<script>
-const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
-const scoreEl = document.getElementById('scoreVal');
-const timerWrap = document.getElementById('timerWrap');
-const timerEl = document.getElementById('timerVal');
-const banner = document.getElementById('banner');
-
-const W = 900, H = 560;
-canvas.width = W; canvas.height = H;
-
-// Güvenli Web Audio Ses Motoru
-let audioCtx = null;
-function initAudio() {
-  try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-  } catch (e) {}
-}
-function playTone(freq, dur, type = 'sine', vol = 0.12) {
-  try {
-    initAudio();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-    osc.connect(gain); gain.connect(audioCtx.destination);
-    osc.start(); osc.stop(audioCtx.currentTime + dur);
-  } catch (e) {}
-}
-function playKick() { playTone(120, 0.14, 'triangle', 0.2); }
-function playWhistle() {
-  playTone(2200, 0.18, 'sine', 0.08);
-  setTimeout(() => playTone(2400, 0.22, 'sine', 0.08), 160);
-}
-function playGoalFanfare() {
-  [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.25, 'triangle', 0.14), i * 110));
-}
-
-// Oyun Durumu
-let mode = 'free';
-let selectedPlayer = 'osimhen';
-let selectedCel = 'auto';
-let score = 0;
-let timeLeft = 60;
-let lastTimerTick = Date.now();
-let state = 'play'; // play, shooting, celebrate
-let celTimer = 0;
-let celType = 'backflip';
-
-const PLAYERS = {
-  osimhen: { name: 'OSIMHEN', num: '9', skin: '#6b3e26', kit1: '#a90432', kit2: '#fdb912', hair: '#d4af37', mask: true, defaultCel: 'backflip' },
-  icardi:  { name: 'ICARDI',  num: '99', skin: '#f1c27d', kit1: '#a90432', kit2: '#fdb912', hair: '#5a3825', mask: false, defaultCel: 'ear' },
-  sane:    { name: 'SANÉ',    num: '10', skin: '#8d5524', kit1: '#6cabdd', kit2: '#ffffff', hair: '#1c1c1c', afro: true, defaultCel: 'siuuu' },
-  haaland: { name: 'HAALAND', num: '9', skin: '#f6d5b8', kit1: '#6cabdd', kit2: '#1c2c5b', hair: '#f3d26b', bun: true, defaultCel: 'zen' }
-};
-
-const goal = { x: W/2 - 140, y: 40, w: 280, h: 90 };
-const player = { x: W/2, y: 410, r: 22, speed: 4.2 };
-const ball = { x: W/2, y: 382, r: 11 };
-const keeper = { x: W/2, y: 118, r: 18, dir: 1, speed: 3.1 };
-const defender = { x: W/2 - 90, y: 245, r: 18, dir: 1, speed: 2.3 };
-const wall = [
-  { x: W/2 - 28, y: 230, r: 15, jump: 0 },
-  { x: W/2,      y: 230, r: 15, jump: 0 },
-  { x: W/2 + 28, y: 230, r: 15, jump: 0 }
-];
-
-let aimTarget = { x: W/2, y: goal.y + 42 };
-let shotCurve = { active: false, t: 0, start: {x:0,y:0}, ctrl: {x:0,y:0}, end: {x:0,y:0} };
-let confetti = [];
-const keys = {};
-let joyVec = { x: 0, y: 0 };
-
-// Birebir Koordinat Ölçekleme
-function getCanvasCoords(clientX, clientY) {
-  const rect = canvas.getBoundingClientRect();
-  return {
-    x: (clientX - rect.left) * (canvas.width / rect.width),
-    y: (clientY - rect.top) * (canvas.height / rect.height)
-  };
-}
-
-// Birebir Uyumlu Kuadratik Bézier Hesabı (Çizgi = Topun Yolu)
-function computeShotParams(startX, startY, targetX, targetY) {
-  const curveOffset = mode === 'freekick' ? (targetX < W/2 ? 95 : -95) : (targetX - startX) * 0.12;
-  return {
-    start: { x: startX, y: startY },
-    ctrl:  { x: (startX + targetX)/2 + curveOffset, y: Math.min(startY, targetY) - 25 },
-    end:   { x: targetX, y: targetY }
-  };
-}
-function getPointOnShotCurve(t, p) {
-  const inv = 1 - t;
-  return {
-    x: inv*inv*p.start.x + 2*inv*t*p.ctrl.x + t*t*p.end.x,
-    y: inv*inv*p.start.y + 2*inv*t*p.ctrl.y + t*t*p.end.y
-  };
-}
-
-function resetPositions() {
-  state = 'play';
-  shotCurve.active = false;
-  if (mode === 'freekick') {
-    player.x = W/2 + 80; player.y = 395;
-  } else {
-    player.x = W/2; player.y = 415;
-  }
-  ball.x = player.x;
-  ball.y = player.y - 28;
-  keeper.x = W/2;
-  defender.x = W/2 - 100;
-  wall.forEach(w => w.jump = 0);
-}
-
-function triggerShoot() {
-  if (state !== 'play') return;
-  initAudio();
-  playKick();
-  const params = computeShotParams(ball.x, ball.y, aimTarget.x, aimTarget.y);
-  shotCurve = { active: true, t: 0, ...params };
-  state = 'shooting';
-  if (mode === 'freekick') wall.forEach(w => w.jump = 1);
-}
-
-function spawnConfetti() {
-  confetti = [];
-  const colors = ['#ffd700', '#e11d48', '#38bdf8', '#22c55e', '#ffffff'];
-  for (let i = 0; i < 90; i++) {
-    confetti.push({
-      x: W/2, y: 120,
-      vx: (Math.random() - 0.5) * 14,
-      vy: -Math.random() * 10 - 2,
-      c: colors[i % colors.length],
-      s: 4 + Math.random() * 6
-    });
-  }
-}
-
-function triggerGoal() {
-  score++;
-  scoreEl.textContent = score;
-  state = 'celebrate';
-  celTimer = 110;
-  celType = selectedCel === 'auto' ? PLAYERS[selectedPlayer].defaultCel : selectedCel;
-  banner.textContent = `GOOOOL! ${PLAYERS[selectedPlayer].name}`;
-  banner.classList.add('show');
-  playWhistle();
-  playGoalFanfare();
-  spawnConfetti();
-}
-
-// Olay Dinleyicileri
-window.addEventListener('keydown', e => {
-  keys[e.key.toLowerCase()] = true;
-  if (e.code === 'Space') { e.preventDefault(); triggerShoot(); }
-});
-window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
-
-canvas.addEventListener('pointermove', e => {
-  if (state === 'play') {
-    const p = getCanvasCoords(e.clientX, e.clientY);
-    if (p.y < 260) {
-      aimTarget.x = Math.max(goal.x + 12, Math.min(goal.x + goal.w - 12, p.x));
-      aimTarget.y = Math.max(goal.y + 10, Math.min(goal.y + goal.h - 6, p.y));
-    }
-  }
-});
-canvas.addEventListener('pointerdown', e => {
-  const p = getCanvasCoords(e.clientX, e.clientY);
-  if (p.y < 260 && state === 'play') {
-    aimTarget.x = Math.max(goal.x + 12, Math.min(goal.x + goal.w - 12, p.x));
-    aimTarget.y = Math.max(goal.y + 10, Math.min(goal.y + goal.h - 6, p.y));
-    triggerShoot();
-  }
-});
-
-// Joystick
-const joy = document.getElementById('joystick');
-const knob = document.getElementById('joyKnob');
-let joyActive = false;
-function handleJoy(clientX, clientY) {
-  const rect = joy.getBoundingClientRect();
-  const dx = clientX - (rect.left + rect.width/2);
-  const dy = clientY - (rect.top + rect.height/2);
-  const dist = Math.min(35, Math.hypot(dx, dy));
-  const ang = Math.atan2(dy, dx);
-  joyVec.x = Math.cos(ang) * (dist / 35);
-  joyVec.y = Math.sin(ang) * (dist / 35);
-  knob.style.left = `${29 + joyVec.x * 26}px`;
-  knob.style.top = `${29 + joyVec.y * 26}px`;
-}
-joy.addEventListener('pointerdown', e => { joyActive = true; joy.setPointerCapture(e.pointerId); handleJoy(e.clientX, e.clientY); });
-joy.addEventListener('pointermove', e => { if (joyActive) handleJoy(e.clientX, e.clientY); });
-joy.addEventListener('pointerup', () => { joyActive = false; joyVec = {x:0,y:0}; knob.style.left='29px'; knob.style.top='29px'; });
-document.getElementById('shootBtn').addEventListener('click', triggerShoot);
-
-// UI Butonları
-document.querySelectorAll('.mode-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    mode = btn.dataset.mode;
-    timerWrap.style.display = mode === 'match' ? 'inline' : 'none';
-    timeLeft = 60;
-    timerEl.textContent = timeLeft;
-    resetPositions();
-  });
-});
-document.querySelectorAll('.player-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.player-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    selectedPlayer = btn.dataset.player;
-  });
-});
-document.querySelectorAll('.cel-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.cel-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    selectedCel = btn.dataset.cel;
-  });
-});
-document.getElementById('resetBtn').addEventListener('click', () => {
-  score = 0; scoreEl.textContent = 0; timeLeft = 60; timerEl.textContent = 60;
-  banner.classList.remove('show');
-  resetPositions();
-});
-
-// Güncelleme Döngüsü
-function update() {
-  if (mode === 'match' && state !== 'celebrate') {
-    const now = Date.now();
-    if (now - lastTimerTick >= 1000) {
-      lastTimerTick = now;
-      if (timeLeft > 0) { timeLeft--; timerEl.textContent = timeLeft; }
-    }
-  }
-
-  // Kaleci hareketi
-  keeper.x += keeper.dir * keeper.speed;
-  if (keeper.x < goal.x + 26 || keeper.x > goal.x + goal.w - 26) keeper.dir *= -1;
-
-  // Defans hareketi (Müsabaka)
-  if (mode === 'match') {
-    defender.x += defender.dir * defender.speed;
-    if (defender.x < W/2 - 170 || defender.x > W/2 + 170) defender.dir *= -1;
-  }
-
-  if (state === 'play') {
-    let mx = joyVec.x, my = joyVec.y;
-    if (keys['arrowleft'] || keys['a']) mx -= 1;
-    if (keys['arrowright'] || keys['d']) mx += 1;
-    if (keys['arrowup'] || keys['w']) my -= 1;
-    if (keys['arrowdown'] || keys['s']) my += 1;
-    player.x = Math.max(80, Math.min(W - 80, player.x + mx * player.speed));
-    player.y = Math.max(210, Math.min(H - 60, player.y + my * player.speed));
-    ball.x = player.x;
-    ball.y = player.y - 28;
-  } else if (state === 'shooting') {
-    shotCurve.t += 0.032;
-    const pos = getPointOnShotCurve(Math.min(1, shotCurve.t), shotCurve);
-    ball.x = pos.x; ball.y = pos.y;
-
-    // Kaleci kurtarış kontrolü
-    if (Math.hypot(ball.x - keeper.x, ball.y - keeper.y) < ball.r + keeper.r) {
-      banner.textContent = 'KURTARIŞ!';
-      banner.classList.add('show');
-      state = 'celebrate'; celTimer = 55; celType = 'none';
-      playTone(180, 0.25, 'sawtooth', 0.1);
-    }
-    // Müsabaka defans kontrolü
-    else if (mode === 'match' && Math.hypot(ball.x - defender.x, ball.y - defender.y) < ball.r + defender.r) {
-      banner.textContent = 'DEFANS!';
-      banner.classList.add('show');
-      state = 'celebrate'; celTimer = 45; celType = 'none';
-      playTone(160, 0.2, 'sawtooth', 0.1);
-    }
-    // Gol kontrolü
-    else if (shotCurve.t >= 1) {
-      if (ball.x >= goal.x && ball.x <= goal.x + goal.w && ball.y <= goal.y + goal.h) {
-        triggerGoal();
-      } else {
-        banner.textContent = 'DIŞARI!';
-        banner.classList.add('show');
-        state = 'celebrate'; celTimer = 45; celType = 'none';
-      }
-    }
-  } else if (state === 'celebrate') {
-    celTimer--;
-    if (celTimer <= 0) {
-      banner.classList.remove('show');
-      resetPositions();
-    }
-  }
-
-  confetti.forEach(c => {
-    c.x += c.vx; c.y += c.vy; c.vy += 0.35;
-  });
-}
-
-// Çizim
-function drawPitch() {
-  for (let i = 0; i < 10; i++) {
-    ctx.fillStyle = i % 2 === 0 ? '#1b662e' : '#1f7334';
-    ctx.fillRect(0, i * (H/10), W, H/10);
-  }
-  ctx.strokeStyle = 'rgba(255,255,255,0.7)';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(120, 40, W - 240, 210);
-  ctx.strokeRect(W/2 - 190, 40, 380, 125);
-
-  // Kale fileleri ve direkleri
-  ctx.fillStyle = 'rgba(255,255,255,0.12)';
-  ctx.fillRect(goal.x, goal.y, goal.w, goal.h);
-  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-  ctx.lineWidth = 1;
-  for (let x = goal.x; x <= goal.x + goal.w; x += 20) {
-    ctx.beginPath(); ctx.moveTo(x, goal.y); ctx.lineTo(x, goal.y + goal.h); ctx.stroke();
-  }
-  for (let y = goal.y; y <= goal.y + goal.h; y += 20) {
-    ctx.beginPath(); ctx.moveTo(goal.x, y); ctx.lineTo(goal.x + goal.w, y); ctx.stroke();
-  }
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 6;
-  ctx.strokeRect(goal.x, goal.y, goal.w, goal.h);
-}
-
-function drawPlayer(pObj, x, y) {
-  ctx.save();
-  ctx.translate(x, y);
-  if (state === 'celebrate' && celType === 'backflip') {
-    const prog = (110 - celTimer) / 110;
-    ctx.translate(0, -Math.sin(prog * Math.PI) * 70);
-    ctx.rotate(prog * Math.PI * 2);
-  } else if (state === 'celebrate' && celType === 'siuuu') {
-    ctx.scale(1.15, 1.15);
-  }
-
-  // Gölge
-  ctx.fillStyle = 'rgba(0,0,0,0.3)';
-  ctx.beginPath(); ctx.ellipse(0, 22, 18, 8, 0, 0, Math.PI*2); ctx.fill();
-
-  // Forma gövde
-  ctx.fillStyle = pObj.kit1;
-  ctx.beginPath(); ctx.roundRect(-16, -6, 32, 26, 8); ctx.fill();
-  ctx.fillStyle = pObj.kit2;
-  ctx.fillRect(-16, -6, 16, 26);
-
-  // Numara
-  ctx.fillStyle = '#fff';
-  ctx.font = 'bold 12px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(pObj.num, 0, 12);
-
-  // Kollar (Icardi / Zen)
-  ctx.strokeStyle = pObj.skin;
-  ctx.lineWidth = 6;
-  ctx.lineCap = 'round';
-  if (state === 'celebrate' && celType === 'ear') {
-    ctx.beginPath(); ctx.moveTo(-16, 2); ctx.lineTo(-22, -16); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(16, 2); ctx.lineTo(22, -16); ctx.stroke();
-  } else if (state === 'celebrate' && celType === 'zen') {
-    ctx.beginPath(); ctx.moveTo(-16, 4); ctx.lineTo(-26, 14); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(16, 4); ctx.lineTo(26, 14); ctx.stroke();
-  }
-
-  // Kafa
-  ctx.fillStyle = pObj.skin;
-  ctx.beginPath(); ctx.arc(0, -18, 13, 0, Math.PI*2); ctx.fill();
-
-  // Saç / Maske
-  if (pObj.afro) {
-    ctx.fillStyle = pObj.hair;
-    ctx.beginPath(); ctx.arc(0, -25, 13, Math.PI, Math.PI*2); ctx.fill();
-  } else if (pObj.bun) {
-    ctx.fillStyle = pObj.hair;
-    ctx.beginPath(); ctx.arc(0, -28, 8, 0, Math.PI*2); ctx.fill();
-  } else {
-    ctx.fillStyle = pObj.hair;
-    ctx.beginPath(); ctx.arc(0, -22, 11, Math.PI, Math.PI*2); ctx.fill();
-  }
-  if (pObj.mask) {
-    ctx.fillStyle = '#111';
-    ctx.fillRect(-10, -22, 20, 7);
-  }
-  ctx.restore();
-}
-
-function draw() {
-  ctx.clearRect(0, 0, W, H);
-  drawPitch();
-
-  // Nişan çizgisi (Topun gerçek Kuadratik Bézier eğrisi)
-  if (state === 'play') {
-    const params = computeShotParams(ball.x, ball.y, aimTarget.x, aimTarget.y);
-    ctx.strokeStyle = 'rgba(255,215,0,0.85)';
-    ctx.lineWidth = 3;
-    ctx.setLineDash([8, 8]);
-    ctx.beginPath();
-    for (let i = 0; i <= 24; i++) {
-      const pt = getPointOnShotCurve(i / 24, params);
-      if (i === 0) ctx.moveTo(pt.x, pt.y);
-      else ctx.lineTo(pt.x, pt.y);
-    }
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.strokeStyle = '#ffd700';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(aimTarget.x, aimTarget.y, 12, 0, Math.PI*2); ctx.stroke();
-  }
-
-  // Kaleci
-  ctx.fillStyle = '#10b981';
-  ctx.beginPath(); ctx.arc(keeper.x, keeper.y, keeper.r, 0, Math.PI*2); ctx.fill();
-  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
-
-  // Müsabaka defansı
-  if (mode === 'match') {
-    ctx.fillStyle = '#2563eb';
-    ctx.beginPath(); ctx.arc(defender.x, defender.y, defender.r, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = '#fff'; ctx.stroke();
-  }
-
-  // Frikik barajı
-  if (mode === 'freekick') {
-    wall.forEach(w => {
-      const jumpY = w.jump ? -14 : 0;
-      ctx.fillStyle = '#f59e0b';
-      ctx.beginPath(); ctx.arc(w.x, w.y + jumpY, w.r, 0, Math.PI*2); ctx.fill();
-      ctx.strokeStyle = '#111'; ctx.stroke();
-    });
-  }
-
-  // Oyuncu ve top
-  drawPlayer(PLAYERS[selectedPlayer], player.x, player.y);
-
-  ctx.fillStyle = '#fff';
-  ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI*2); ctx.fill();
-  ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.stroke();
-
-  // Konfeti
-  confetti.forEach(c => {
-    ctx.fillStyle = c.c;
-    ctx.fillRect(c.x, c.y, c.s, c.s);
-  });
-}
-
-function gameLoop() {
-  try {
-    update();
-    draw();
-  } catch (e) {
-    console.error(e);
-  }
-  requestAnimationFrame(gameLoop);
-}
-resetPositions();
-gameLoop();
-</script>
-</body>
-</html>
+<div class="app-shell">
+  <!-- Üst Başlık ve Modlar -->
+  <div class="header-card">
+    <div class="brand-row">
+      <span>⚽</span>
+      <span>GÖKTUĞ ALİ PRO FUTBOL</span>
+    </div>
+    <div class="mode-row">
+      <button class="pill mode-free active" data-mode="free">🎯 Serbest Şut</button>
+      <button class="pill mode-match" data-mode="match">⚔️ Müsabaka</button>
